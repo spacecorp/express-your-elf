@@ -3,6 +3,155 @@ ExpressYourElf.RandomPhrases = {}
 local Class = ExpressYourElf.Constants.Class
 local Race = ExpressYourElf.Constants.Race
 
+-- Checks an NPC against a creature family (hunter pet family, e.g. "Serpent") and
+-- words in its name (e.g. "snake"). Critters usually have no family, so the name
+-- check is what catches those. Both are only reliable on English clients.
+local function npcIsA(npcName, creatureFamily, families, nameWords)
+  if creatureFamily then
+    for _, family in ipairs(families) do
+      if creatureFamily == family then return true end
+    end
+  end
+  if npcName then
+    local lowerName = string.lower(npcName)
+    for _, word in ipairs(nameWords) do
+      -- %f[%a] = start of a word, so "asp" does not match "wasp"
+      if string.find(lowerName, "%f[%a]" .. word) then return true end
+    end
+  end
+  return false
+end
+
+local SNAKE_FAMILIES = { "Serpent" }
+local SNAKE_WORDS = { "snake", "serpent", "adder", "viper", "cobra", "python", "asp", "rattler", "boa", "mamba", "slither" }
+
+local CROCODILE_FAMILIES = { "Crocolisk" }
+local CROCODILE_WORDS = { "croc", "alligator", "aligator", "gator", "caiman", "cayman" }
+
+function ExpressYourElf.RandomPhrases.GetRandomMessageToNPC(
+  playerName,
+  playerGender,
+  playerClass,
+  playerRace,
+  playerLevel,
+  playerHisHer,
+  playerSirMam,
+  creatureFamily,
+  creatureType,
+  npcName
+)
+  local oppositeSex = "men"
+  local womanMan = "woman"
+  local rawTime = date("*t")
+  local d = {
+    day = rawTime.day,
+    month = rawTime.month,
+    year = rawTime.year,
+  }
+  local zoneName = GetZoneText()
+
+  if (playerGender == "male") then
+    oppositeSex = "women"
+    womanMan = "man"
+  end
+
+  local oppositHeShe = "he"
+  if (playerGender == "male") then
+    oppositHeShe = "she"
+  end
+
+  local randomWorld = ExpressYourElf.Helpers.GetRandomWorld()
+  npcName = npcName or "you"
+
+  local pickedPhrase
+  local listOfPhrases = {
+  }
+
+  if (creatureType == ExpressYourElf.Constants.CreatureType.Critter or creatureType == ExpressYourElf.Constants.CreatureType.Beast or creatureType == ExpressYourElf.Constants.CreatureType.NonCombatPet) then
+    table.insert(listOfPhrases, "Look at this beautiful ${npcName}, I'm going to give a little BOOP!")
+    table.insert(listOfPhrases, "Look at this ${npcName}, a very sketchy YOINK!")
+    table.insert(listOfPhrases, "Look at this ${npcName}, a very gentle YOOOINK!")
+    table.insert(listOfPhrases, "Hello handsome ${npcName}!")
+    table.insert(listOfPhrases, "Hello little fella, isn't ${npcName} lovely!")
+    table.insert(listOfPhrases, "Hi ${npcName}, have you seen that 20-footer?")
+
+    if (UnitIsEnemy("player","target")) then 
+        table.insert(listOfPhrases, "Ohhh, ${npcName} is angry now! Boop!")
+        table.insert(listOfPhrases, "I almost got yoinked by ${npcName}. no worries, I still love you.")
+    end
+
+    -- Snakes, serpents, vipers and the like
+    if npcIsA(npcName, creatureFamily, SNAKE_FAMILIES, SNAKE_WORDS) then
+      table.insert(listOfPhrases, "Look, a highly invasive ${npcName}, YOINK!")
+      table.insert(listOfPhrases, "Hello ${npcName}, can you tell me where that 20-foot Burmese python is?")
+      table.insert(listOfPhrases, "Hey guys, I'm in the ${zoneName}, check out this beautiful native ${npcName}!")
+      table.insert(listOfPhrases, "Hi ${npcName}, I'm still looking for that 20-foot burm?")
+      table.insert(listOfPhrases, "This ${npcName} thought it could escape the yoink ${womanMan}!")
+    end
+
+    -- Crocodiles, alligators, crocolisks and the like
+    if npcIsA(npcName, creatureFamily, CROCODILE_FAMILIES, CROCODILE_WORDS) then
+      table.insert(listOfPhrases, "Look at this ${npcName}, such a lovely shaking hands with a swamp puppy.")
+      table.insert(listOfPhrases, "Look, a ${npcName}, BOOP!")
+      table.insert(listOfPhrases, "Check out this ${npcName} smoke show, hello beautiful!")
+    end
+  end
+
+  if ExpressYourElfVars.allowMatureContent then
+    
+  end
+
+  pickedPhrase =
+    ExpressYourElf.RandomizeUtil.GetRandomized("randomMessageToCritter", listOfPhrases, npcName)
+
+  -- No NPC lines for this kind of NPC (yet): say something random instead.
+  if not pickedPhrase then
+    return ExpressYourElf.RandomPhrases.GetRandomMessage(
+      playerName,
+      playerGender,
+      playerClass,
+      playerRace,
+      playerLevel,
+      playerHisHer,
+      playerSirMam
+    )
+  end
+
+  local parsedPhrase = ExpressYourElf.Helpers.parseText(pickedPhrase, {
+    playerName = playerName,
+    playerGender = playerGender,
+    playerClass = playerClass,
+    playerRace = playerRace,
+    playerSirMam = playerSirMam,
+    playerLevel = playerLevel,
+    playerHisHer = playerHisHer,
+    randomWorld = randomWorld,
+    zoneName = zoneName,
+    npcName = npcName,
+    targetName = npcName,
+    womanMan = womanMan,
+  })
+
+  if #parsedPhrase > 254 then
+    ExpressYourElf.RandomizeUtil.ResetContext("randomMessageToCritter")
+    return ExpressYourElf.RandomPhrases.GetRandomMessageToNPC(
+      playerName,
+      playerGender,
+      playerClass,
+      playerRace,
+      playerLevel,
+      playerHisHer,
+      playerSirMam,
+      creatureFamily,
+      creatureType,
+      npcName
+    )
+  end
+
+  return parsedPhrase
+
+end
+
 function ExpressYourElf.RandomPhrases.GetRandomMessage(
 playerName,
   playerGender,
@@ -455,7 +604,7 @@ playerName,
 
   -- The greeters guild
   table.insert(listOfPhrases, "This is ${targetName}, ${targetHeShe} deploys me.")
-  table.insert(listOfPhrases, "Your name is ${nameScoreInScrabble} in scrabble.")
+  table.insert(listOfPhrases, "${targetName}, Your name is ${nameScoreInScrabble} in scrabble.")
 
   --christmas
   if ((d.month == 12 and d.day == 24) or (d.month == 12 and d.day == 25)) then  end
@@ -544,7 +693,7 @@ end
   if (targetLevel and targetLevel < 50) then
     table.insert(
       listOfPhrases,
-      "I steal yo soul and cast Lightning level 1,000,000. Your body explodes into a fine bloody mist, because you are only a level ${targetLevel} ${targetClass}."
+      "I steal ${targetName}'s soul and cast Lightning level 1,000,000. ${targetHisHer} body explodes into a fine bloody mist, because you are only a level ${targetLevel} ${targetClass}."
     )
   end
 
@@ -629,6 +778,8 @@ function ExpressYourElf.RandomPhrases.run()
 
   local playerHisHer = string.lower(ExpressYourElf.Helpers.GetHisHer(playerGender))
   local playerSirMam = string.lower(ExpressYourElf.Helpers.GetSirMam(playerGender))
+  local creatureFamily = UnitCreatureFamily("target");
+  local creatureType = UnitCreatureType("target");
 
   if (UnitFullName("target") and UnitPlayerControlled("target")) then
     targetName, targetGender, targetClass, targetRace, targetLevel =
@@ -636,10 +787,8 @@ function ExpressYourElf.RandomPhrases.run()
     targetHisHer = string.lower(ExpressYourElf.Helpers.GetHisHer(targetGender))
     targetHeShe = string.lower(ExpressYourElf.Helpers.GetHeShe(targetGender))
     targetHimHer = string.lower(ExpressYourElf.Helpers.GetHimHer(targetGender))
-  end
 
-  -- get random phrases
-  if (UnitFullName("target") and UnitPlayerControlled("target")) then
+    -- get random phrases
     local RandomPhraseTargeted =
       ExpressYourElf.RandomPhrases.GetRandomMessageToTarget(
         playerName,
@@ -659,6 +808,21 @@ function ExpressYourElf.RandomPhrases.run()
         targetHimHer
       )
     C_ChatInfo.SendChatMessage(RandomPhraseTargeted)
+  elseif (UnitFullName("target") and UnitPlayerControlled("target") == false) then
+    local RandomMessageToNPC =
+      ExpressYourElf.RandomPhrases.GetRandomMessageToNPC(
+        playerName,
+        playerGender,
+        playerClass,
+        playerRace,
+        playerLevel,
+        playerHisHer,
+        playerSirMam,
+        creatureFamily,
+        creatureType,
+        UnitName("target")
+      )
+    C_ChatInfo.SendChatMessage(RandomMessageToNPC)
   else
     local RandomPhraseSelf =
       ExpressYourElf.RandomPhrases.GetRandomMessage(

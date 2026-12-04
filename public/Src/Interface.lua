@@ -124,6 +124,10 @@ function ExpressYourElf_Reset_Tooltips()
       randomText = "Say something random to " .. targetName
     end
 
+    if (UnitFullName("target") and UnitPlayerControlled("target") == false) then
+      randomText = "Say something random to " .. targetName
+    end
+
     ExpressYourElf_RandomButton:SetScript("OnEnter", function(self)
       AltGameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
       AltGameTooltip:SetScale(scale)

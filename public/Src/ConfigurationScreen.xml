@@ -190,7 +190,7 @@
                 <FontString
           name="buttonInterfaceText"
           inherits="GameFontNormalSmall"
-          text="You can move the buttons by dragging the header."
+          text="Move the buttons with Edit Mode (Esc &gt; Edit Mode)."
         >
                     <Anchors>
                         <Anchor
@@ -204,7 +204,7 @@
                 <FontString
           name="buttonInterfaceText"
           inherits="GameFontNormalSmall"
-          text="To miminize the frame, just click on the right button inside of the header."
+          text="To collapse the buttons, click the - next to the title."
         >
                     <Anchors>
                         <Anchor

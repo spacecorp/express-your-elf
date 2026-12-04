@@ -400,7 +400,7 @@ playerName,
   end
 
   -- randomize result
-  local contextSalt = targetName .. targetGender .. targetClass .. targetRace
+  local contextSalt = targetName
   pickedLine =
     ExpressYourElf.RandomizeUtil.GetRandomized("compliment_message", ComplimentLines, contextSalt)
 

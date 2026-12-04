@@ -31,7 +31,7 @@ function ExpressYourElf.Flirt.GetRandomPrefix(targetRace, targetName)
   return ExpressYourElf.RandomizeUtil.GetRandomized(
     "flirt_prefix",
     prefix,
-    targetName .. targetRace
+    targetName
   )
 end
 
@@ -655,7 +655,7 @@ playerName,
   end
 
   -- randomize result
-  local contextSalt = targetName .. targetGender .. targetClass .. targetRace
+  local contextSalt = targetName
   pickedLine = ExpressYourElf.RandomizeUtil.GetRandomized("flirt_message", flirtLines, contextSalt)
 
   return ExpressYourElf.Helpers.parseText(

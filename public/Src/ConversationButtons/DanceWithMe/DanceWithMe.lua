@@ -245,7 +245,7 @@ playerName,
   end
 
   -- randomize result
-  local contextSalt = playerName .. playerGender .. playerClass .. playerRace
+  local contextSalt = playerName
   pickedLine =
     ExpressYourElf.RandomizeUtil.GetRandomized("dance_player_message", danceLines, contextSalt)
 
@@ -539,7 +539,7 @@ playerName,
   end
 
   -- randomize result
-  local contextSalt = targetName .. targetGender .. targetClass .. targetRace
+  local contextSalt = targetName
   pickedLine =
     ExpressYourElf.RandomizeUtil.GetRandomized("dance_target_message", danceLines, contextSalt)
 
