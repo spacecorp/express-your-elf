@@ -171,7 +171,7 @@ playerName,
   if (d.month == 12 and d.day == 31) then  end
 
   if (playerRace == Race.Tauren or playerRace == Race.HighmountainTauren) then
-    table.insert(danceLines, "I'm a cow{playerGuyGirl}, dead or alive!")
+    table.insert(danceLines, "I'm a cow${playerGuyGirl}, dead or alive!")
   end
 
   if (playerRace == Race.Troll or playerRace == Race.ZandalariTroll) then
@@ -493,7 +493,7 @@ playerName,
   end
 
   if (playerRace == Race.Tauren or playerRace == Race.HighmountainTauren) then
-    table.insert(danceLines, "I'm a cow{playerGuyGirl}, dead or alive!")
+    table.insert(danceLines, "I'm a cow${playerGuyGirl}, dead or alive!")
     table.insert(danceLines, "I treat you like milk I’ll do nothing but spoil you.")
   end
 
@@ -533,7 +533,7 @@ playerName,
     if (targetClass == Class.Mage) then
       table.insert(
         danceLines,
-        "${targetName} is as cold as ice, {targetHeShe}'s willing to sacrifice our love."
+        "${targetName} is as cold as ice, ${targetHeShe}'s willing to sacrifice our love."
       )
     end
   end

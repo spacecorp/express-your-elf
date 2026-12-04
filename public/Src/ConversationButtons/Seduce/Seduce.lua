@@ -38,6 +38,7 @@ playerName,
   targetPoppaMomma,
   targetHimHer
 )
+  local playerHisHer = string.lower(ExpressYourElf.Helpers.GetHisHer(playerGender))
   local randomWorld = ExpressYourElf.Helpers.GetRandomWorld()
 
   -- dateFormat
@@ -348,7 +349,7 @@ playerName,
 
   -- Oh no, too soon!
   if (playerClass == Class.Priest and targetLevel < 18) then
-    print("You should wait with flirting until ${targtName} is higher than level 18! ;-)")
+    print("You should wait with flirting until " .. targetName .. " is higher than level 18! ;-)")
     return nil
   end
 
@@ -454,6 +455,7 @@ playerName,
       playerManWoman = playerManWoman,
       playerGuyGirl = playerGuyGirl,
       playerHimHer = playerHimHer,
+      playerHisHer = playerHisHer,
       targetName = targetName,
       targetGender = targetGender,
       targetClass = targetClass,
